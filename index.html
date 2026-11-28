@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUSE'YE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: linear-gradient(rgba(20, 5, 10, 0.48), rgba(20, 5, 10, 0.62)), url('background.jpeg') center center / cover fixed no-repeat;
+      font-family: 'Montserrat', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 77, 109, 0.14), transparent 72%);
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .recipient-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 230, 0.75);
+      margin-bottom: 16px;
+    }
+
+    .main-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5.2vw, 3rem);
+      font-weight: 600;
+      line-height: 1.24;
+      color: #fff6f7;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      min-height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Şarkı & Nakarat Kartı */
+    .music-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(24, 3, 8, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 190, 202, 0.22);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .music-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 205, 215, 0.75);
+    }
+
+    .song-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(217, 4, 41, 0.28);
+      border: 1px solid rgba(255, 140, 160, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: #ffdbe2;
+    }
+
+    .equalizer {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .equalizer span {
+      width: 2.5px;
+      background: #ff758f;
+      border-radius: 2px;
+      animation: eq 0.8s ease-in-out infinite alternate;
+    }
+
+    .equalizer span:nth-child(2) { animation-delay: 0.2s; }
+    .equalizer span:nth-child(3) { animation-delay: 0.4s; }
+
+    .equalizer.paused span {
+      animation: none;
+      height: 3px !important;
+    }
+
+    @keyframes eq {
+      0% { height: 3px; }
+      100% { height: 11px; }
+    }
+
+    .song-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #ffccd5;
+      margin-bottom: 8px;
+    }
+
+    .chorus-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.24rem;
+      line-height: 1.38;
+      color: #fff;
+      padding: 6px 8px;
+    }
+
+    .music-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .mini-ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 210, 220, 0.25);
+      color: #ffe3e8;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mini-ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Ana Butonlar */
+    .buttons-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      min-height: 64px;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #e6193c 0%, #b80c29 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 195, 205, 0.38);
+      padding: 15px 38px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(217, 4, 41, 0.45);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+      z-index: 20;
+    }
+
+    .btn-yes:hover {
+      box-shadow: 0 14px 36px rgba(230, 25, 60, 0.65);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffe5ea;
+      border: 1px solid rgba(255, 200, 210, 0.3);
+      padding: 14px 24px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.25s ease,
+                  opacity 0.3s ease;
+      z-index: 25;
+      white-space: nowrap;
+    }
+
+    .btn-no:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Final Ekranı */
+    .final-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 520px;
+      padding: 24px;
+      z-index: 30;
+      animation: fadeUp 0.8s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animasyonlu Gül */
+    .rose-wrapper {
+      position: relative;
+      width: 130px;
+      height: 150px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rose-glow {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(255, 51, 85, 0.45) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: pulseGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      100% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .rose-svg {
+      width: 115px;
+      height: 135px;
+      z-index: 2;
+      animation: bloomRose 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bloomRose {
+      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .final-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 5vw, 2.8rem);
+      font-weight: 700;
+      color: #fff6f7;
+      margin-bottom: 14px;
+    }
+
+    .final-note {
+      font-size: 0.98rem;
+      line-height: 1.7;
+      color: rgba(255, 232, 236, 0.9);
+      margin-bottom: 24px;
+    }
+
+    .mini-player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(20, 2, 6, 0.65);
+      border: 1px solid rgba(255, 190, 202, 0.25);
+      border-radius: 999px;
+      padding: 10px 18px;
+      margin-bottom: 18px;
+      font-size: 0.78rem;
+      color: #ffdbe2;
+    }
+
+    .secret-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 200, 210, 0.35);
+      color: #ffdbe2;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .secret-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .secret-box {
+      display: none;
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 200, 210, 0.25);
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #fff;
+      animation: fadeUp 0.4s ease forwards;
+    }
+
+    /* Düşen Yapraklar */
+    .petal {
+      position: fixed;
+      top: -30px;
+      width: 14px;
+      height: 18px;
+      background: linear-gradient(135deg, #ff4d6d, #a4133c);
+      border-radius: 15px 0 15px 0;
+      opacity: 0.82;
+      pointer-events: none;
+      z-index: 5;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ana Etkileşim Ekranı -->
+  <div class="container" id="mainContainer">
+    <div class="recipient-label" id="recipientLabel">BUSE'YE</div>
+    <h1 class="main-message" id="mainMessage">EYVAH SEMİH 😮</h1>
+
+    <div class="music-card" id="musicCard">
+      <div class="music-top">
+        <span class="song-badge">
+          <span class="equalizer paused" id="eqBars">
+            <span></span><span></span><span></span>
+          </span>
+          <span id="songCounter">1 / 5</span>
+        </span>
+        <span id="audioStatus">Müziği başlatmak için dokun</span>
+      </div>
+      <div class="song-title" id="songTitle">Zeki Arkun – Veda Busesi</div>
+      <div class="chorus-quote" id="chorusQuote">“Boynuma kondu veda, veda busesi...”</div>
+      <div class="music-controls">
+        <button class="mini-ctrl-btn" id="playPauseBtn">▶ Çal</button>
+        <button class="mini-ctrl-btn" id="nextSongBtn">⏭ Sonraki Nakarat</button>
+      </div>
+    </div>
+
+    <div class="buttons-area" id="buttonsArea">
+      <button class="btn-yes" id="yesBtn">YA SALAKSIN</button>
+      <button class="btn-no" id="noBtn">AAAAAAAAAAAA SAPIK İMDAT</button>
+    </div>
+  </div>
+
+  <!-- Final Ekranı -->
+  <div class="final-screen" id="finalScreen">
+    <div class="rose-wrapper">
+      <div class="rose-glow"></div>
+      <svg class="rose-svg" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 65 C60 95, 58 115, 60 135" stroke="#2d6a4f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M60 95 C42 88, 32 95, 36 105 C45 108, 55 102, 60 95 Z" fill="#40916c"/>
+        <path d="M60 108 C78 100, 88 107, 84 117 C75 120, 65 114, 60 108 Z" fill="#2d6a4f"/>
+        <path d="M60 22 C40 22, 30 42, 42 60 C50 70, 70 70, 78 60 C90 42, 80 22, 60 22 Z" fill="#a4133c"/>
+        <path d="M60 26 C45 26, 38 42, 48 56 C55 64, 65 64, 72 56 C82 42, 75 26, 60 26 Z" fill="#c9184a"/>
+        <path d="M60 30 C50 30, 46 42, 53 51 C58 56, 62 56, 67 51 C74 42, 70 30, 60 30 Z" fill="#ff4d6d"/>
+        <path d="M54 37 C58 33, 64 35, 63 41 C62 46, 55 45, 56 40" stroke="#fff0f3" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <h2 class="final-title">Biliyordum... 🌹</h2>
+    <p class="final-note" id="finalNote">
+      Hiç acelen yok; istediğin kadar zamanın var. Ben sadece yüzünde ufak bir tebessüm olsun istedim.
+    </p>
+
+    <div class="mini-player-bar">
+      <span id="miniSongName">♪ Zeki Arkun – Veda Busesi</span>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-ctrl-btn" id="miniPlayPauseBtn">⏸</button>
+        <button class="mini-ctrl-btn" id="miniNextBtn">⏭</button>
+      </div>
+    </div>
+
+    <button class="secret-btn" id="secretBtn">Senin için ufak bir notum var</button>
+    <div class="secret-box" id="secretBox">
+      Bana güvenmek için istediğin zamana sonuna kadar saygı duyuyorum. Ne zaman istersen, ne zaman hazır hissedersen ben buradayım. 🙂
+    </div>
+  </div>
+
+  <audio id="bgAudio" preload="auto"></audio>
+
+  <script>
+    const CONFIG = {
+      recipientName: "BUSE'YE",
+      steps: [
+        {
+          message: "EYVAH SEMİH 😮",
+          songTitle: "Zeki Arkun – Veda Busesi",
+          chorus: "“Boynuma kondu veda, veda busesi, aptal eder güzelliği herkesi...”",
+          file: "song-1.mp3",
+          startSeconds: 77
+        },
+        {
+          message: "ARARSA SAKIN AÇMA (arar zaten)",
+          songTitle: "Kıvırcık Ali – Ekmek Gibi",
+          chorus: "“Ekmek gibi, aşım gibi kokardı benim sevdam; geçerdim ben bu canımdan...”",
+          file: "song-2.mp3",
+          startSeconds: 115
+        },
+        {
+          message: "SAAT 5.30 ÇORBACI SAPIĞI",
+          songTitle: "manifest – Yalnız Kalmadım İşte",
+          chorus: "“Yalnız kalmadım işte, göreceksin sen bu gidişle; sensiz daha iyi...”",
+          file: "song-3.mp3",
+          startSeconds: 41
+        },
+        {
+          message: "Daha da darlamıyorum BİRAZ MALLIK YAPAYIM DEDİM",
+          songTitle: "manifest – YAŞANACAKSA",
+          chorus: "“Yaşanacaksa yaşanacak, ayrılıklar mutsuzluklar; ölüm yok ya bunun sonunda...”",
+          file: "song-4.mp3",
+          startSeconds: 63
+        },
+        {
+          message: "Maymunluk yapmak istedim.",
+          songTitle: "Yedinci Ev – Söyle Nefesim (Anlat Ona)",
+          chorus: "Maymunluk yapmak istedim.",
+          file: "song-5.mp3",
+          startSeconds: 77
+        }
+      ]
+    };
+
+    let currentStep = 0;
+    let isPlaying = false;
+    let yesScale = 1;
+    let noScale = 1;
+    let noClicks = 0;
+
+    const audio = document.getElementById("bgAudio");
+    const mainContainer = document.getElementById("mainContainer");
+    const mainMessage = document.getElementById("mainMessage");
+    const songCounter = document.getElementById("songCounter");
+    const songTitle = document.getElementById("songTitle");
+    const chorusQuote = document.getElementById("chorusQuote");
+    const audioStatus = document.getElementById("audioStatus");
+    const eqBars = document.getElementById("eqBars");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const nextSongBtn = document.getElementById("nextSongBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const finalScreen = document.getElementById("finalScreen");
+    const miniSongName = document.getElementById("miniSongName");
+    const miniPlayPauseBtn = document.getElementById("miniPlayPauseBtn");
+    const miniNextBtn = document.getElementById("miniNextBtn");
+    const secretBtn = document.getElementById("secretBtn");
+    const secretBox = document.getElementById("secretBox");
+
+    document.getElementById("recipientLabel").textContent = CONFIG.recipientName;
+
+    function updateUI(index) {
+      const item = CONFIG.steps[index];
+      mainMessage.style.opacity = "0";
+      setTimeout(() => {
+        mainMessage.textContent = item.message;
+        mainMessage.style.opacity = "1";
+      }, 150);
+
+      songCounter.textContent = `${index + 1} / ${CONFIG.steps.length}`;
+      songTitle.textContent = item.songTitle;
+      chorusQuote.textContent = item.chorus;
+      miniSongName.textContent = `♪ ${item.songTitle}`;
+    }
+
+    function playStepSong(index, autoStart = true) {
+      const item = CONFIG.steps[index];
+
+      // Dosya adları, HTML dosyasıyla aynı klasördeki MP3 dosyalarıyla birebir eşleşmeli.
+      const encodedSrc = encodeURIComponent(item.file).replace(/%2F/g, "/");
+
+      audio.pause();
+      audio.onloadedmetadata = () => {
+        if (Number.isFinite(audio.duration) && item.startSeconds < audio.duration) {
+          audio.currentTime = item.startSeconds;
+        }
+      };
+
+      audio.onerror = () => {
+        setPlayingState(false);
+        audioStatus.textContent = "Şarkı dosyası bulunamadı veya açılamadı";
+        console.error("Ses dosyası yüklenemedi:", item.file, audio.error);
+      };
+
+      audio.src = encodedSrc;
+      audio.load();
+
+      // play() doğrudan kullanıcı tıklaması sırasında çağrılır.
+      // Böylece tarayıcının otomatik oynatma engeline takılma ihtimali azalır.
+      if (autoStart) {
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            setPlayingState(true);
+          }).catch((error) => {
+            setPlayingState(false);
+            audioStatus.textContent = "Çalmak için tekrar Çal'a bas";
+            console.error("Ses oynatılamadı:", error);
+          });
+        }
+      }
+    }
+
+    function setPlayingState(playing) {
+      isPlaying = playing;
+      if (playing) {
+        eqBars.classList.remove("paused");
+        playPauseBtn.textContent = "⏸ Duraklat";
+        miniPlayPauseBtn.textContent = "⏸";
+        audioStatus.textContent = "Nakarat çalıyor...";
+      } else {
+        eqBars.classList.add("paused");
+        playPauseBtn.textContent = "▶ Çal";
+        miniPlayPauseBtn.textContent = "▶";
+        audioStatus.textContent = "Duraklatıldı";
+      }
+    }
+
+    function togglePlay() {
+      if (!audio.src) {
+        playStepSong(currentStep, true);
+        return;
+      }
+      if (audio.paused) {
+        audio.play().then(() => setPlayingState(true)).catch(() => {});
+      } else {
+        audio.pause();
+        setPlayingState(false);
+      }
+    }
+
+    function advanceStep(moveNoButton = false) {
+      noClicks++;
+      const yesLabels = ["YA SALAKSIN", "YA MAL", "YA GERİZEKALI", "HASTASIN VALLA", "OFFF TAMAM"];
+      yesBtn.textContent = yesLabels[Math.min(noClicks - 1, yesLabels.length - 1)];
+      currentStep = (currentStep + 1) % CONFIG.steps.length;
+      updateUI(currentStep);
+      playStepSong(currentStep, true);
+
+      if (moveNoButton) {
+        yesScale = Math.min(yesScale + 0.24, 2.35);
+        yesBtn.style.transform = `scale(${yesScale})`;
+
+        if (noClicks >= 5) {
+          noBtn.style.opacity = "0";
+          setTimeout(() => { noBtn.style.display = "none"; }, 250);
+          return;
+        }
+
+        noScale = Math.max(noScale - 0.16, 0.28);
+        moveButtonSafely();
+      }
+    }
+
+    function moveButtonSafely() {
+      noBtn.style.position = "fixed";
+      const padding = 20;
+      const btnW = noBtn.offsetWidth || 220;
+      const btnH = noBtn.offsetHeight || 48;
+      const maxX = Math.max(padding, window.innerWidth - btnW - padding);
+      const maxY = Math.max(padding, window.innerHeight - btnH - padding);
+
+      const cardRect = document.getElementById("musicCard").getBoundingClientRect();
+      let randX = padding;
+      let randY = padding;
+
+      for (let i = 0; i < 15; i++) {
+        const candidateX = Math.floor(Math.random() * (maxX - padding)) + padding;
+        const candidateY = Math.floor(Math.random() * (maxY - padding)) + padding;
+        const overlapsCard =
+          candidateX < cardRect.right + 12 &&
+          candidateX + btnW > cardRect.left - 12 &&
+          candidateY < cardRect.bottom + 12 &&
+          candidateY + btnH > cardRect.top - 12;
+
+        if (!overlapsCard) {
+          randX = candidateX;
+          randY = candidateY;
+          break;
+        }
+      }
+
+      noBtn.style.left = `${randX}px`;
+      noBtn.style.top = `${randY}px`;
+      noBtn.style.transform = `scale(${noScale})`;
+    }
+
+    // Tarayıcılar sesi kullanıcı etkileşimi olmadan başlatmayabilir.
+    // Müzik, kullanıcı Çal / Sonraki / Evet düğmesine bastığında başlatılır.
+
+    playPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
+
+    nextSongBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentStep = (currentStep + 1) % CONFIG.steps.length;
+      updateUI(currentStep);
+      playStepSong(currentStep, true);
+    });
+
+    noBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      advanceStep(true);
+    });
+
+    yesBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!isPlaying) {
+        playStepSong(currentStep, true);
+      }
+      noBtn.style.display = "none";
+      mainContainer.style.opacity = "0";
+      setTimeout(() => {
+        mainContainer.style.display = "none";
+        finalScreen.style.display = "flex";
+        startPetals();
+      }, 400);
+    });
+
+    miniPlayPauseBtn.addEventListener("click", togglePlay);
+    miniNextBtn.addEventListener("click", () => {
+      currentStep = (currentStep + 1) % CONFIG.steps.length;
+      updateUI(currentStep);
+      playStepSong(currentStep, true);
+    });
+
+    secretBtn.addEventListener("click", () => {
+      secretBox.style.display = secretBox.style.display === "block" ? "none" : "block";
+    });
+
+    function startPetals() {
+      setInterval(() => {
+        const petal = document.createElement("div");
+        petal.className = "petal";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.animationDuration = (Math.random() * 3 + 3.5) + "s";
+        petal.style.transform = `scale(${Math.random() * 0.6 + 0.6})`;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 7000);
+      }, 320);
+    }
+
+    // Başlangıç durumunu yükle
+    updateUI(0);
+  </script>
+</body>
+</html>
